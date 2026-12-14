@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Clear History | ScamShield{% endblock %}
+
+{% block content %}
+<section class="card confirm-card">
+    <span class="section-tag">Confirmation Required</span>
+    <h1>Clear All Analysis History?</h1>
+    <p class="confirm-text">
+        You are about to permanently delete all <strong>{{ total_count }}</strong> saved analysis
+        record{% if total_count != 1 %}s{% endif %} from the SQLite database. This action cannot be undone.
+    </p>
+
+    <div class="confirm-actions">
+        <form action="{{ url_for('clear_history') }}" method="POST" class="inline-form">
+            <button type="submit" class="btn btn-danger">Yes, Clear All History</button>
+        </form>
+        <a href="{{ url_for('history') }}" class="btn btn-outline">Cancel and Go Back</a>
+    </div>
+</section>
+{% endblock %}

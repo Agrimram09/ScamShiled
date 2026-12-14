@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Result #{{ record.id }} | ScamShield{% endblock %}
+
+{% block content %}
+<div class="page-actions-top">
+    <a href="{{ url_for('index') }}" class="btn btn-outline btn-small">&larr; Back to Dashboard</a>
+    <a href="{{ url_for('history') }}" class="btn btn-outline btn-small">View All History</a>
+</div>
+
+<section class="card result-summary-card">
+    <div class="result-header">
+        <div>
+            <div class="meta-row">
+                <span class="type-pill">{{ record.analysis_type }} Analysis</span>
+                <span class="meta-text">Record #{{ record.id }}</span>
+                <span class="meta-text">&bull; {{ record.created_at }}</span>
+            </div>
+            <h1>Risk Assessment Result</h1>
+        </div>
+
+        <span class="risk-badge risk-badge-lg {% if record.risk_level == 'Low Risk' %}badge-low{% elif record.risk_level == 'Medium Risk' %}badge-medium{% else %}badge-high{% endif %}">
+            {{ record.risk_level }}
+        </span>
+    </div>
+
+    <div class="score-panel">
+        <div class="score-numbers">
+            <span class="score-label">Calculated Risk Score</span>
+            <span class="score-big">{{ record.risk_score }} <small>/ 100</small></span>
+        </div>
+
+        <div class="progress-track" aria-label="Risk score bar">
+            <div
+                class="progress-fill {% if record.risk_level == 'Low Risk' %}fill-low{% elif record.risk_level == 'Medium Risk' %}fill-medium{% else %}fill-high{% endif %}"
+                style="width: {{ record.risk_score }}%;"
+            ></div>
+        </div>
+
+        <div class="score-legend">
+            <span>0&ndash;29: Low Risk</span>
+            <span>30&ndash;59: Medium Risk</span>
+            <span>60&ndash;100: High Risk</span>
+        </div>
+    </div>
+
+    <div class="submitted-box">
+        <h2 class="sub-heading">Submitted {{ record.analysis_type }}</h2>
+        <pre class="submitted-content">{{ record.content }}</pre>
+    </div>
+</section>
+
+<section class="result-grid">
+    <article class="card">
+        <div class="card-header">
+            <div>
+                <span class="section-tag">Rule Breakdown</span>
+                <h2>Detected Indicators ({{ record.indicators|length }})</h2>
+            </div>
+        </div>
+
+        {% if record.indicators %}
+        <div class="indicator-list">
+            {% for indicator in record.indicators %}
+            <div class="indicator-item">
+                <div class="indicator-top">
+                    <h3>{{ indicator.name }}</h3>
+                    <span class="points-pill">+{{ indicator.points }} pts</span>
+                </div>
+                <p class="indicator-explanation">{{ indicator.explanation }}</p>
+                {% if indicator.matched %}
+                <div class="matched-row">
+                    <span class="matched-label">Matched:</span>
+                    {% for term in indicator.matched %}
+                    <code class="matched-chip">{{ term }}</code>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="clean-state">
+            <h3>No Predefined Suspicious Indicators Detected</h3>
+            <p>
+                None of ScamShield&rsquo;s predefined keywords or formatting rules matched this submission.
+                However, new or carefully written scams may still slip past simple rules, so always stay alert.
+            </p>
+        </div>
+        {% endif %}
+    </article>
+
+    <aside class="result-sidebar">
+        <article class="card">
+            <div class="card-header">
+                <div>
+                    <span class="section-tag">Recommended Actions</span>
+                    <h2>Safety Recommendations</h2>
+                </div>
+            </div>
+            <ul class="recommendations-list">
+                {% for tip in recommendations %}
+                <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="card disclaimer-card">
+            <h2>Important Rule-Based Disclaimer</h2>
+            {% if record.analysis_type == 'URL' %}
+            <p>
+                ScamShield inspects URLs using <strong>local string-based rules only</strong>. It never
+                visits, downloads, or tests the website. This limited inspection cannot guarantee whether
+                a link is safe or malicious.
+            </p>
+            {% else %}
+            <p>
+                ScamShield evaluates text using <strong>simple predefined Python rules</strong>. It does not
+                use AI and cannot definitively prove whether a message is legitimate or a scam. Always verify
+                unexpected requests independently.
+            </p>
+            {% endif %}
+        </article>
+    </aside>
+</section>
+{% endblock %}

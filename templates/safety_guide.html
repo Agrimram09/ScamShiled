@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Cybersecurity Safety Guide | ScamShield{% endblock %}
+
+{% block content %}
+<section class="hero-card hero-compact">
+    <span class="hero-pill">User Awareness &amp; Prevention</span>
+    <h1>Cybersecurity Safety Guide</h1>
+    <p class="hero-description">
+        Automated tools help spot common warning signs, but everyday awareness is your strongest defense.
+        Follow these practical habits to protect your accounts, money, and personal information.
+    </p>
+</section>
+
+<section class="guide-grid">
+    <article class="card guide-card">
+        <span class="guide-number">01</span>
+        <h2>Never Share OTPs or Passwords</h2>
+        <p>
+            One-Time Passwords (OTPs), ATM PINs, CVV numbers, and account passwords are meant only for you.
+            No legitimate bank, delivery service, government office, or tech support agent will ever ask you
+            to read out or message these codes.
+        </p>
+    </article>
+
+    <article class="card guide-card">
+        <span class="guide-number">02</span>
+        <h2>Avoid Clicking Suspicious Links</h2>
+        <p>
+            Do not tap links inside unexpected SMS messages, emails, or social media DMs—especially if they
+            promise prizes or warn of account trouble. Instead, open a browser yourself and visit the service&rsquo;s
+            official website directly.
+        </p>
+    </article>
+
+    <article class="card guide-card">
+        <span class="guide-number">03</span>
+        <h2>Verify Financial Requests Independently</h2>
+        <p>
+            If a message asks for a processing fee, urgent transfer, gift card, or UPI payment—even if it
+            appears to come from a friend, employer, or bank—stop and confirm by calling the person or
+            organization on a trusted phone number.
+        </p>
+    </article>
+
+    <article class="card guide-card">
+        <span class="guide-number">04</span>
+        <h2>Check URLs Carefully</h2>
+        <p>
+            Look closely at the domain name before logging in. Watch for spelling mistakes (such as
+            <code>paypa1.com</code>), raw IP addresses, extra subdomains (like
+            <code>bank.secure-verify.example.com</code>), missing <code>https://</code>, and shortened links.
+        </p>
+    </article>
+
+    <article class="card guide-card">
+        <span class="guide-number">05</span>
+        <h2>Be Cautious of Urgent Threats</h2>
+        <p>
+            Scammers try to create panic using phrases like &ldquo;account will be blocked within 24 hours&rdquo;,
+            &ldquo;final warning&rdquo;, or &ldquo;legal action&rdquo;. Take a breath—legitimate organizations give you
+            clear, verifiable ways to review your account safely.
+        </p>
+    </article>
+
+    <article class="card guide-card">
+        <span class="guide-number">06</span>
+        <h2>Verify Messages with Official Organizations</h2>
+        <p>
+            Never use the phone number or link inside a suspicious message to verify it. Always check the
+            official mobile app, the customer care number printed on your debit/credit card, or a bookmarked
+            official website.
+        </p>
+    </article>
+
+    <article class="card guide-card">
+        <span class="guide-number">07</span>
+        <h2>Report Suspicious Messages Where Appropriate</h2>
+        <p>
+            Help protect others by marking phishing emails as spam, blocking suspicious senders on your phone,
+            and reporting financial fraud attempts to your bank and official national cybercrime reporting
+            portals.
+        </p>
+    </article>
+</section>
+
+<section class="card scoring-explainer">
+    <span class="section-tag">Transparency</span>
+    <h2>How ScamShield Calculates Risk Scores</h2>
+    <p class="card-subtitle">
+        ScamShield uses simple, deterministic Python rules. Every detected indicator adds a fixed number of
+        points (capped at 100 total points) so you can always see exactly why a score was produced:
+    </p>
+    <div class="tier-grid">
+        <div class="tier-box tier-low">
+            <span class="risk-badge badge-low">Low Risk</span>
+            <strong>0 &ndash; 29 Points</strong>
+            <p>Few or no suspicious patterns matched. Still stay cautious with unknown senders.</p>
+        </div>
+        <div class="tier-box tier-medium">
+            <span class="risk-badge badge-medium">Medium Risk</span>
+            <strong>30 &ndash; 59 Points</strong>
+            <p>Multiple suspicious cues found. Verify independently before clicking or replying.</p>
+        </div>
+        <div class="tier-box tier-high">
+            <span class="risk-badge badge-high">High Risk</span>
+            <strong>60 &ndash; 100 Points</strong>
+            <p>Strong combination of high-risk indicators detected. Avoid interacting with the message or link.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

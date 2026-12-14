@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | ScamShield{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div class="hero-content">
+        <span class="hero-pill">Rule-Based Cybersecurity Inspector</span>
+        <h1>ScamShield &ndash; Suspicious Message &amp; URL Risk Analyzer</h1>
+        <p class="hero-description">
+            Paste a suspicious SMS, email, or web address below.
+        </p>
+        <div class="hero-notice">
+            <strong>Important:</strong> ScamShield uses transparent rule-based checks&mdash;not AI&mdash;and
+            never visits submitted URLs. A score is a helpful warning signal, not a guarantee of safety or fraud.
+        </div>
+    </div>
+</section>
+
+<section class="stats-grid" aria-label="Analysis statistics">
+    <div class="stat-card">
+        <span class="stat-label">Total Analyses</span>
+        <span class="stat-value">{{ stats.total }}</span>
+    </div>
+    <div class="stat-card stat-low">
+        <span class="stat-label">Low Risk (0&ndash;29)</span>
+        <span class="stat-value">{{ stats.low }}</span>
+    </div>
+    <div class="stat-card stat-medium">
+        <span class="stat-label">Medium Risk (30&ndash;59)</span>
+        <span class="stat-value">{{ stats.medium }}</span>
+    </div>
+    <div class="stat-card stat-high">
+        <span class="stat-label">High Risk (60&ndash;100)</span>
+        <span class="stat-value">{{ stats.high }}</span>
+    </div>
+</section>
+
+<section class="analyzer-grid">
+    <article class="card analyzer-card" id="message-analyzer">
+        <div class="card-header">
+            <div>
+                <span class="section-tag">Text &amp; Email Check</span>
+                <h2>Message Analyzer</h2>
+            </div>
+        </div>
+        <p class="card-subtitle">
+            Paste a suspicious SMS, WhatsApp message, or email to scan for urgent threats, OTP requests,
+            banking keywords, shortened links, and scam phrases.
+        </p>
+
+        {% if message_error %}
+        <div class="alert alert-error" role="alert">
+            {{ message_error }}
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('analyze_message_route') }}" method="POST" class="analyzer-form">
+            <label for="message_text" class="form-label">Suspicious Message Content</label>
+            <textarea
+                id="message_text"
+                name="message_text"
+                rows="6"
+                class="form-textarea"
+                placeholder="Example: URGENT! Your bank account will be suspended today. Click here to verify your OTP: http://bit.ly/verify-now"
+            >{{ message_input }}</textarea>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Analyze Message</button>
+            </div>
+        </form>
+    </article>
+
+    <article class="card analyzer-card" id="url-analyzer">
+        <div class="card-header">
+            <div>
+                <span class="section-tag">Local String Inspection</span>
+                <h2>URL Analyzer</h2>
+            </div>
+        </div>
+        <p class="card-subtitle">
+            Enter a website link to inspect its structure locally. ScamShield checks HTTPS usage, IP addresses,
+            subdomains, URL shorteners, and suspicious patterns <strong>without ever opening the link</strong>.
+        </p>
+
+        {% if url_error %}
+        <div class="alert alert-error" role="alert">
+            {{ url_error }}
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('analyze_url_route') }}" method="POST" class="analyzer-form">
+            <label for="url_text" class="form-label">Website URL to Inspect</label>
+            <input
+                type="text"
+                id="url_text"
+                name="url_text"
+                class="form-input"
+                value="{{ url_input }}"
+                placeholder="Example: http://192.168.1.50/verify-bank/login"
+            >
+
+            <div class="safe-box">
+                <strong>Safe Inspection Mode:</strong> Submitted URLs are never fetched, visited, or executed.
+                Only text patterns inside the link are checked.
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Analyze URL</button>
+            </div>
+        </form>
+    </article>
+</section>
+
+<section class="bottom-grid">
+    <article class="card">
+        <div class="card-header card-header-split">
+            <div>
+                <span class="section-tag">SQLite Storage</span>
+                <h2>Recent Analysis History</h2>
+            </div>
+            <a href="{{ url_for('history') }}" class="text-link">View All &rarr;</a>
+        </div>
+
+        {% if recent_analyses %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Content</th>
+                        <th>Score</th>
+                        <th>Risk Level</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_analyses %}
+                    <tr>
+                        <td><span class="type-pill">{{ item.analysis_type }}</span></td>
+                        <td class="content-preview">
+                            {% if item.content|length > 55 %}
+                                {{ item.content[:55] }}...
+                            {% else %}
+                                {{ item.content }}
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ item.risk_score }}</strong>/100</td>
+                        <td>
+                            <span class="risk-badge {% if item.risk_level == 'Low Risk' %}badge-low{% elif item.risk_level == 'Medium Risk' %}badge-medium{% else %}badge-high{% endif %}">
+                                {{ item.risk_level }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('view_analysis', analysis_id=item.id) }}" class="btn btn-small btn-outline">Details</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No analyses saved yet. Submit a message or URL above to see your recent history here.</p>
+        </div>
+        {% endif %}
+    </article>
+
+    <article class="card">
+        <div class="card-header card-header-split">
+            <div>
+                <span class="section-tag">Stay Protected</span>
+                <h2>Quick Safety Tips</h2>
+            </div>
+            <a href="{{ url_for('safety_guide') }}" class="text-link">Full Guide &rarr;</a>
+        </div>
+
+        <ul class="tips-list">
+            <li>
+                <strong>Never share OTPs or passwords:</strong> Banks and genuine support agents never ask for your PIN, CVV, or one-time codes.
+            </li>
+            <li>
+                <strong>Pause on urgent threats:</strong> Scammers use fake deadlines like &ldquo;account suspended today&rdquo; to stop you from thinking carefully.
+            </li>
+            <li>
+                <strong>Check the domain spelling:</strong> Always inspect the main domain before clicking login links.
+            </li>
+            <li>
+                <strong>Verify independently:</strong> Call the official number on the back of your card or type the official site manually.
+            </li>
+            <li>
+                <strong>Beware shortened links:</strong> Links like <code>bit.ly</code> or <code>tinyurl.com</code> hide the real destination.
+            </li>
+        </ul>
+    </article>
+</section>
+{% endblock %}

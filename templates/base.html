@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ScamShield – Suspicious Message &amp; URL Risk Analyzer{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-name">ScamShield</span>
+                    <span class="brand-tagline">Message &amp; URL Risk Analyzer</span>
+                </span>
+            </a>
+
+            <nav class="main-nav" aria-label="Primary navigation">
+                <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+                <a href="{{ url_for('history') }}" class="nav-link {% if active_page == 'history' %}active{% endif %}">History</a>
+                <a href="{{ url_for('safety_guide') }}" class="nav-link {% if active_page == 'safety_guide' %}active{% endif %}">Safety Guide</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-title">ScamShield &mdash; Rule-Based Suspicious Message &amp; URL Risk Analyzer</p>
+            <p class="footer-note">
+                Educational rule-based tool built with Python, Flask, SQLite, HTML5, and CSS3.
+                Results are advisory only and do not guarantee whether a message or link is safe or fraudulent.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

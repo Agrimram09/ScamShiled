@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History | ScamShield{% endblock %}
+
+{% block content %}
+<section class="page-header-card card">
+    <div class="page-header-row">
+        <div>
+            <span class="section-tag">Saved SQLite Records</span>
+            <h1>Analysis History</h1>
+            <p class="card-subtitle">
+                Review past message and URL checks stored locally in SQLite. Total saved records:
+                <strong>{{ stats.total }}</strong>.
+            </p>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-outline">New Analysis</a>
+            {% if analyses %}
+            <a href="{{ url_for('confirm_clear_history') }}" class="btn btn-danger">Clear All History</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if status_message == 'deleted' %}
+    <div class="alert alert-success" role="status">
+        The selected analysis record was deleted.
+    </div>
+    {% elif status_message == 'cleared' %}
+    <div class="alert alert-success" role="status">
+        All analysis history records have been cleared.
+    </div>
+    {% elif status_message == 'not_found' %}
+    <div class="alert alert-error" role="alert">
+        The requested analysis record could not be found.
+    </div>
+    {% endif %}
+</section>
+
+<section class="card">
+    {% if analyses %}
+    <div class="table-wrapper">
+        <table class="data-table history-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Submitted Content</th>
+                    <th>Score</th>
+                    <th>Risk Level</th>
+                    <th>Date &amp; Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in analyses %}
+                <tr>
+                    <td>#{{ item.id }}</td>
+                    <td><span class="type-pill">{{ item.analysis_type }}</span></td>
+                    <td class="content-preview">
+                        {% if item.content|length > 75 %}
+                            {{ item.content[:75] }}...
+                        {% else %}
+                            {{ item.content }}
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ item.risk_score }}</strong>/100</td>
+                    <td>
+                        <span class="risk-badge {% if item.risk_level == 'Low Risk' %}badge-low{% elif item.risk_level == 'Medium Risk' %}badge-medium{% else %}badge-high{% endif %}">
+                            {{ item.risk_level }}
+                        </span>
+                    </td>
+                    <td class="date-cell">{{ item.created_at }}</td>
+                    <td class="actions-cell">
+                        <a href="{{ url_for('view_analysis', analysis_id=item.id) }}" class="btn btn-small btn-outline">View</a>
+                        <form action="{{ url_for('delete_single_analysis', analysis_id=item.id) }}" method="POST" class="inline-form">
+                            <button type="submit" class="btn btn-small btn-danger-outline">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>No Analysis History Yet</h2>
+        <p>Your saved message and URL analyses will appear here once you run a check from the dashboard.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Go to Dashboard</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
